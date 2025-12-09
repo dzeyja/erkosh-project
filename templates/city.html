@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>{{ city.City }} - Air Quality Details</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<div class="container">
+		<div class="back-link">
+			<a href="/" class="btn-back">← Back to Dashboard</a>
+		</div>
+
+		<h1>{{ city.City }}, {{ city.Country }}</h1>
+		<p class="subtitle">🌍 Air Quality Details</p>
+
+		<!-- Основная информация -->
+		<div class="city-info-section">
+			<div class="info-card main-card">
+				<h2>📍 Location Information</h2>
+				<div class="info-grid">
+					<div class="info-item">
+						<span class="info-label">Country:</span>
+						<span class="info-value">{{ city.Country }}</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">City:</span>
+						<span class="info-value">{{ city.City }}</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="info-card aqi-card">
+				<h2>🌫️ Air Quality Index (AQI)</h2>
+				<div class="aqi-display">
+					<div class="aqi-number">{{ city.AQI_Value }}</div>
+					<div class="aqi-category-large category-{{ city.AQI_Category|lower|replace(' ', '-') }}">
+						{{ city.AQI_Category }}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Детальная информация о загрязнителях -->
+		<div class="pollutants-section">
+			<h2>🔬 Detailed Pollutant Information</h2>
+			<div class="pollutants-grid">
+				<div class="pollutant-card">
+					<div class="pollutant-header">
+						<h3>Carbon Monoxide (CO)</h3>
+						<span class="pollutant-value">{{ city.CO_AQI_Value }}</span>
+					</div>
+					<div class="pollutant-category category-{{ city.CO_AQI_Category|lower|replace(' ', '-') }}">
+						{{ city.CO_AQI_Category }}
+					</div>
+					<p class="pollutant-description">
+						Carbon monoxide is a colorless, odorless gas that can be harmful when inhaled in large amounts.
+					</p>
+				</div>
+
+				<div class="pollutant-card">
+					<div class="pollutant-header">
+						<h3>Ozone (O₃)</h3>
+						<span class="pollutant-value">{{ city.Ozone_AQI_Value }}</span>
+					</div>
+					<div class="pollutant-category category-{{ city.Ozone_AQI_Category|lower|replace(' ', '-') }}">
+						{{ city.Ozone_AQI_Category }}
+					</div>
+					<p class="pollutant-description">
+						Ground-level ozone is a harmful air pollutant that can cause respiratory problems and other health issues.
+					</p>
+				</div>
+
+				<div class="pollutant-card">
+					<div class="pollutant-header">
+						<h3>Nitrogen Dioxide (NO₂)</h3>
+						<span class="pollutant-value">{{ city.NO2_AQI_Value }}</span>
+					</div>
+					<div class="pollutant-category category-{{ city.NO2_AQI_Category|lower|replace(' ', '-') }}">
+						{{ city.NO2_AQI_Category }}
+					</div>
+					<p class="pollutant-description">
+						Nitrogen dioxide is a toxic gas that can irritate airways and worsen respiratory conditions.
+					</p>
+				</div>
+
+				<div class="pollutant-card">
+					<div class="pollutant-header">
+						<h3>PM2.5 (Particulate Matter)</h3>
+						<span class="pollutant-value">{{ city['PM2.5_AQI_Value'] }}</span>
+					</div>
+					<div class="pollutant-category category-{{ city['PM2.5_AQI_Category']|lower|replace(' ', '-') }}">
+						{{ city['PM2.5_AQI_Category'] }}
+					</div>
+					<p class="pollutant-description">
+						PM2.5 refers to fine particulate matter that can penetrate deep into the lungs and cause serious health problems.
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Аналитические диаграммы -->
+		<div class="charts-section">
+			<h2>📊 Analytics & Comparisons</h2>
+			<div class="charts-grid">
+				<div class="chart-card">
+					<h3>City vs Global Average</h3>
+					<p class="chart-description">Comparison of pollutant levels in {{ city.City }} with global averages</p>
+					<img src="{{ chart_path }}" alt="City Comparison Chart" class="chart-image">
+				</div>
+				<div class="chart-card">
+					<h3>Air Quality Indicators</h3>
+					<p class="chart-description">Radar chart showing all air quality indicators for {{ city.City }}</p>
+					<img src="{{ radar_path }}" alt="City Radar Chart" class="chart-image">
+				</div>
+			</div>
+		</div>
+
+		<!-- Интерпретация данных -->
+		<div class="interpretation-section">
+			<h2>💡 What This Means</h2>
+			<div class="interpretation-card">
+				<p><strong>Overall Air Quality:</strong> The Air Quality Index (AQI) of <strong>{{ city.AQI_Value }}</strong> indicates that the air quality in {{ city.City }} is classified as <strong>{{ city.AQI_Category }}</strong>.</p>
+				
+				{% if city.AQI_Category == "Good" %}
+				<p class="interpretation-good">✅ Air quality is satisfactory, and air pollution poses little or no risk.</p>
+				{% elif city.AQI_Category == "Moderate" %}
+				<p class="interpretation-moderate">⚠️ Air quality is acceptable; however, there may be a risk for some people, particularly those who are unusually sensitive to air pollution.</p>
+				{% elif city.AQI_Category == "Unhealthy for Sensitive Groups" %}
+				<p class="interpretation-unhealthy-sensitive">⚠️ Members of sensitive groups may experience health effects. The general public is less likely to be affected.</p>
+				{% elif city.AQI_Category == "Unhealthy" %}
+				<p class="interpretation-unhealthy">❌ Everyone may begin to experience health effects; members of sensitive groups may experience more serious health effects.</p>
+				{% elif city.AQI_Category == "Very Unhealthy" %}
+				<p class="interpretation-very-unhealthy">🚨 Health alert: everyone may experience more serious health effects.</p>
+				{% elif city.AQI_Category == "Hazardous" %}
+				<p class="interpretation-hazardous">🚨 Health warning of emergency conditions: the entire population is likely to be affected.</p>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</body>
+</html>

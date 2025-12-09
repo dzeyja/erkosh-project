@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Global Air Pollution Dashboard</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<div class="container">
+		<h1>🌍 Global Air Pollution Dashboard</h1>
+
+		<!-- Статистика -->
+		<div class="stats-section">
+			<h2>📊 Average Air Quality</h2>
+			<div class="stats-grid">
+				<div class="stat-card">
+					<div class="stat-label">Average AQI</div>
+					<div class="stat-value">{{ avg_aqi }}</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-label">Average PM2.5</div>
+					<div class="stat-value">{{ avg_pm25 }}</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-label">Average NO2</div>
+					<div class="stat-value">{{ avg_no2 }}</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-label">Average Ozone</div>
+					<div class="stat-value">{{ avg_ozone }}</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Топ-10 городов -->
+		<div class="section">
+			<h2>🏆 Top 10 Polluted Cities (AQI)</h2>
+			<div class="table-wrapper">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>Rank</th>
+							<th>City</th>
+							<th>Country</th>
+							<th>AQI</th>
+							<th>Category</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in top_cities %}
+						<tr>
+							<td>{{ loop.index }}</td>
+							<td><a href="/city/{{ row.City }}" class="city-link">{{ row.City }}</a></td>
+							<td>{{ row.Country }}</td>
+							<td class="aqi-value">{{ row.AQI_Value }}</td>
+							<td><span class="category-badge category-{{ row.AQI_Category|lower|replace(' ', '-') }}">{{ row.AQI_Category }}</span></td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!-- Аналитические диаграммы -->
+		<div class="charts-section">
+			<h2>📈 Analytics & Visualizations</h2>
+			<div class="charts-grid">
+				<div class="chart-card">
+					<h3>Top 10 Most Polluted Cities</h3>
+					<img src="/static/aqi_chart.png" alt="Top Cities Chart" class="chart-image">
+				</div>
+				<div class="chart-card">
+					<h3>AQI Category Distribution</h3>
+					<img src="/static/category_distribution.png" alt="Category Distribution" class="chart-image">
+				</div>
+				<div class="chart-card">
+					<h3>Top 10 Countries by Average AQI</h3>
+					<img src="/static/country_avg_aqi.png" alt="Country Average AQI" class="chart-image">
+				</div>
+				<div class="chart-card">
+					<h3>Average Pollutant Levels</h3>
+					<img src="/static/pollutants_comparison.png" alt="Pollutants Comparison" class="chart-image">
+				</div>
+			</div>
+		</div>
+
+		<!-- Полная таблица с пагинацией -->
+		<div class="section">
+			<h2>📋 Full Dataset</h2>
+			
+			<!-- Форма фильтров -->
+			<div class="filters-section">
+				<h3>🔍 Filters</h3>
+				<form method="GET" action="/" class="filters-form">
+					<div class="filters-grid">
+						<div class="filter-group">
+							<label for="country">Country:</label>
+							<input type="text" id="country" name="country" 
+								   value="{{ country_filter }}" 
+								   placeholder="Enter country name..." 
+								   class="filter-input">
+						</div>
+						
+						<div class="filter-group">
+							<label for="category">AQI Category:</label>
+							<select id="category" name="category" class="filter-select">
+								<option value="">All Categories</option>
+								{% for cat in categories %}
+								<option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>
+									{{ cat }}
+								</option>
+								{% endfor %}
+							</select>
+						</div>
+						
+						<div class="filter-group">
+							<label for="city">City Search:</label>
+							<input type="text" id="city" name="city" 
+								   value="{{ city_search }}" 
+								   placeholder="Search city..." 
+								   class="filter-input">
+						</div>
+						
+						<div class="filter-group">
+							<label for="aqi_min">AQI Min:</label>
+							<input type="number" id="aqi_min" name="aqi_min" 
+								   value="{{ aqi_min }}" 
+								   placeholder="Min AQI" 
+								   min="0" max="500"
+								   class="filter-input">
+						</div>
+						
+						<div class="filter-group">
+							<label for="aqi_max">AQI Max:</label>
+							<input type="number" id="aqi_max" name="aqi_max" 
+								   value="{{ aqi_max }}" 
+								   placeholder="Max AQI" 
+								   min="0" max="500"
+								   class="filter-input">
+						</div>
+					</div>
+					
+					<div class="filter-buttons">
+						<button type="submit" class="btn-filter">Apply Filters</button>
+						<a href="/" class="btn-clear">Clear All</a>
+					</div>
+				</form>
+				
+				{% if country_filter or category_filter or city_search or aqi_min or aqi_max %}
+				<div class="active-filters">
+					<strong>Active Filters:</strong>
+					{% if country_filter %}
+					<span class="filter-tag">Country: {{ country_filter }} <a href="{{ get_url_without_param('country') }}" class="filter-remove">×</a></span>
+					{% endif %}
+					{% if category_filter %}
+					<span class="filter-tag">Category: {{ category_filter }} <a href="{{ get_url_without_param('category') }}" class="filter-remove">×</a></span>
+					{% endif %}
+					{% if city_search %}
+					<span class="filter-tag">City: {{ city_search }} <a href="{{ get_url_without_param('city') }}" class="filter-remove">×</a></span>
+					{% endif %}
+					{% if aqi_min %}
+					<span class="filter-tag">AQI Min: {{ aqi_min }} <a href="{{ get_url_without_param('aqi_min') }}" class="filter-remove">×</a></span>
+					{% endif %}
+					{% if aqi_max %}
+					<span class="filter-tag">AQI Max: {{ aqi_max }} <a href="{{ get_url_without_param('aqi_max') }}" class="filter-remove">×</a></span>
+					{% endif %}
+				</div>
+				{% endif %}
+			</div>
+			
+			<div class="pagination-info">
+				Показано {{ ((page - 1) * per_page) + 1 if total_records > 0 else 0 }} - {{ [page * per_page, total_records]|min }} из {{ total_records }} записей
+				{% if country_filter or category_filter or city_search or aqi_min or aqi_max %}
+				<span class="filtered-badge">(Filtered)</span>
+				{% endif %}
+			</div>
+			{% if total_records > 0 %}
+			<div class="table-wrapper">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>Country</th>
+							<th>City</th>
+							<th>AQI</th>
+							<th>AQI Category</th>
+							<th>CO</th>
+							<th>Ozone</th>
+							<th>NO2</th>
+							<th>PM2.5</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for row in table %}
+						<tr>
+							<td>{{ row.Country }}</td>
+							<td><a href="/city/{{ row.City }}" class="city-link">{{ row.City }}</a></td>
+							<td class="aqi-value">{{ row.AQI_Value }}</td>
+							<td><span class="category-badge category-{{ row.AQI_Category|lower|replace(' ', '-') }}">{{ row.AQI_Category }}</span></td>
+							<td>{{ row.CO_AQI_Value }}</td>
+							<td>{{ row.Ozone_AQI_Value }}</td>
+							<td>{{ row.NO2_AQI_Value }}</td>
+							<td>{{ row['PM2.5_AQI_Value'] }}</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			{% else %}
+			<div class="no-results">
+				<p>🔍 No results found matching your filters.</p>
+				<p>Try adjusting your search criteria or <a href="/" class="city-link">clear all filters</a>.</p>
+			</div>
+			{% endif %}
+
+			<!-- Пагинация -->
+			<div class="pagination">
+				{% if page > 1 %}
+					<a href="?page=1{% if filter_query %}&{{ filter_query }}{% endif %}" class="pagination-btn">« First</a>
+					<a href="?page={{ page - 1 }}{% if filter_query %}&{{ filter_query }}{% endif %}" class="pagination-btn">‹ Prev</a>
+				{% else %}
+					<span class="pagination-btn disabled">« First</span>
+					<span class="pagination-btn disabled">‹ Prev</span>
+				{% endif %}
+
+				<span class="pagination-info-text">
+					Page {{ page }} of {{ total_pages }}
+				</span>
+
+				{% if page < total_pages %}
+					<a href="?page={{ page + 1 }}{% if filter_query %}&{{ filter_query }}{% endif %}" class="pagination-btn">Next ›</a>
+					<a href="?page={{ total_pages }}{% if filter_query %}&{{ filter_query }}{% endif %}" class="pagination-btn">Last »</a>
+				{% else %}
+					<span class="pagination-btn disabled">Next ›</span>
+					<span class="pagination-btn disabled">Last »</span>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</body>
+</html>
