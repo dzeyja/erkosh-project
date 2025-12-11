@@ -1,7 +1,7 @@
 from flask import Flask, render_template, abort, request
 import pandas as pd
 import matplotlib
-matplotlib.use('Agg')  # Используем non-interactive backend
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import os
 import sys
